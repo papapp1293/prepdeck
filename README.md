@@ -1,5 +1,7 @@
 # PrepDeck
 
+[![CI](https://github.com/papapp1293/prepdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/papapp1293/prepdeck/actions/workflows/ci.yml)
+
 **Practice the take-home *and* the conversation after it.**
 
 Take-home interviews have two halves: a timed build challenge on a platform
