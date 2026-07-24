@@ -127,15 +127,19 @@ export default function Workbench({ sessionId }: { sessionId: string }) {
           timers.delete(path);
           const container = containerRef.current;
           if (container) {
-            void writeContainerFile(container, path, content).then(() => {
-              if (session) {
-                void sessionRepo.addTelemetry(session.id, {
-                  at: Date.now(),
-                  type: "file-save",
-                  detail: path,
-                });
-              }
-            });
+            // Fire-and-forget, but never unhandled: a write can reject if the
+            // container was torn down since the keystroke that queued it.
+            void writeContainerFile(container, path, content)
+              .then(() => {
+                if (session) {
+                  return sessionRepo.addTelemetry(session.id, {
+                    at: Date.now(),
+                    type: "file-save",
+                    detail: path,
+                  });
+                }
+              })
+              .catch(() => {});
           }
         }, FILE_WRITE_DEBOUNCE_MS),
       );
@@ -186,6 +190,15 @@ export default function Workbench({ sessionId }: { sessionId: string }) {
         await sessionRepo.save(updated);
         setSession(updated);
         setEnded(status);
+      } catch (err) {
+        // Losing a submission silently would be the worst failure in the app,
+        // so surface it instead of leaving an unhandled rejection.
+        store
+          .getState()
+          .setPhase(
+            "error",
+            `Could not save your submission: ${err instanceof Error ? err.message : String(err)}`,
+          );
       } finally {
         submittingRef.current = false;
       }
@@ -215,12 +228,21 @@ export default function Workbench({ sessionId }: { sessionId: string }) {
         store.getState().setTestResults(results);
         if (session) {
           const passed = results?.filter((r) => r.pass).length ?? 0;
-          void sessionRepo.addTelemetry(session.id, {
-            at: Date.now(),
-            type: "tests-run",
-            detail: results ? `${passed}/${results.length}` : "parse-failed",
-          });
+          void sessionRepo
+            .addTelemetry(session.id, {
+              at: Date.now(),
+              type: "tests-run",
+              detail: results ? `${passed}/${results.length}` : "parse-failed",
+            })
+            .catch(() => {});
         }
+      } catch (err) {
+        store
+          .getState()
+          .setPhase(
+            "error",
+            `Test run failed: ${err instanceof Error ? err.message : String(err)}`,
+          );
       } finally {
         store.getState().setRunningTests(false);
       }
@@ -233,15 +255,18 @@ export default function Workbench({ sessionId }: { sessionId: string }) {
     setRefreshing(true);
     void walkContainerFs(container)
       .then((files) => store.getState().setFiles(files))
+      .catch(() => {})
       .finally(() => setRefreshing(false));
   }, [store]);
 
   const onPreviewReload = useCallback(() => {
     if (session) {
-      void sessionRepo.addTelemetry(session.id, {
-        at: Date.now(),
-        type: "preview-reload",
-      });
+      void sessionRepo
+        .addTelemetry(session.id, {
+          at: Date.now(),
+          type: "preview-reload",
+        })
+        .catch(() => {});
     }
   }, [session]);
 

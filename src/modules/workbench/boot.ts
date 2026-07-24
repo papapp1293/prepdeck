@@ -29,13 +29,20 @@ function pipeToTerminal(
   output: ReadableStream<string>,
   term: TermApi,
 ): Promise<void> {
-  return output.pipeTo(
-    new WritableStream<string>({
-      write(chunk) {
-        term.write(chunk);
-      },
-    }),
-  );
+  return output
+    .pipeTo(
+      new WritableStream<string>({
+        write(chunk) {
+          term.write(chunk);
+        },
+      }),
+    )
+    .catch(() => {
+      // A process's output stream aborts whenever that process is killed —
+      // which happens on every re-boot via killAllProcesses(). That is normal
+      // teardown, and the abort reason is not always an Error, so leaving it
+      // unhandled surfaces as an opaque "[object Event]" runtime error.
+    });
 }
 
 /**
@@ -115,14 +122,18 @@ export async function runJudge(options: {
   const process = await container.spawn(cmd, args);
   trackProcess(process);
   let captured = "";
-  await process.output.pipeTo(
-    new WritableStream<string>({
-      write(chunk) {
-        captured += chunk;
-        term.write(chunk);
-      },
-    }),
-  );
+  try {
+    await process.output.pipeTo(
+      new WritableStream<string>({
+        write(chunk) {
+          captured += chunk;
+          term.write(chunk);
+        },
+      }),
+    );
+  } catch {
+    // Stream aborted (process killed mid-run) — judge whatever was captured.
+  }
   await process.exit;
   return captured;
 }

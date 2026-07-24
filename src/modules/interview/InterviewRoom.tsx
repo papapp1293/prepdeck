@@ -187,7 +187,12 @@ export default function InterviewRoom({ sessionId }: { sessionId: string }) {
       at: Date.now(),
     };
     const updated = { ...report, transcript: [...report.transcript, turn] };
-    await reportRepo.save(updated);
+    try {
+      await reportRepo.save(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return;
+    }
     setReport(updated);
     setDraft("");
   }, [draft, report, thinking, currentStep, speech]);
