@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  @apply bg-zinc-950 text-zinc-200 antialiased;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 5px;
+  border: 2px solid #18181b;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* Markdown rendering inside instruction / report panes */
+.prose-pane {
+  @apply text-sm leading-relaxed text-zinc-300;
+}
+.prose-pane h1 {
+  @apply mb-3 mt-1 text-lg font-semibold text-zinc-100;
+}
+.prose-pane h2 {
+  @apply mb-2 mt-5 text-base font-semibold text-zinc-100;
+}
+.prose-pane h3 {
+  @apply mb-1 mt-4 text-sm font-semibold text-zinc-100;
+}
+.prose-pane p {
+  @apply my-2;
+}
+.prose-pane ul {
+  @apply my-2 list-disc space-y-1 pl-5;
+}
+.prose-pane ol {
+  @apply my-2 list-decimal space-y-1 pl-5;
+}
+.prose-pane code {
+  @apply rounded bg-zinc-800 px-1 py-0.5 text-[0.8rem] text-amber-200;
+}
+.prose-pane pre {
+  @apply my-3 overflow-x-auto rounded-lg bg-zinc-900 p-3;
+}
+.prose-pane pre code {
+  @apply bg-transparent p-0 text-zinc-200;
+}
+.prose-pane a {
+  @apply text-sky-400 underline;
+}
+.prose-pane table {
+  @apply my-3 w-full border-collapse text-xs;
+}
+.prose-pane th,
+.prose-pane td {
+  @apply border border-zinc-700 px-2 py-1 text-left;
+}
+.prose-pane blockquote {
+  @apply my-2 border-l-2 border-zinc-600 pl-3 text-zinc-400;
+}
